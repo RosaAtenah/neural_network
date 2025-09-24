@@ -1,0 +1,3 @@
+Caractère prédit: '0'
+Classe EMNIST: 0
+Image source: 1.png
