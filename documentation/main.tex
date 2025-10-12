@@ -1,0 +1,207 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{enumitem}
+
+\geometry{margin=2.5cm}
+\title{\textbf{Reconnaissance de Caractères EMNIST\\Implémentation d'un Réseau de Neurones en C++\\Projet L3 MIT Ankatso}}
+
+\date{}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    language=C++
+}
+
+\begin{document}
+\maketitle 
+\section{Membre de groupe du Projet}
+\begin{itemize}
+    \item ANDRIAMANANTENA	Rosa
+    \item NOMENJANAHARY	Fifaliantsoa Nathalie
+    \item RANDRIANARIMANANA	Herinantenaina David
+\end{itemize}
+
+\section{Note}
+    En raison de la taille les Fichiers de données EMNIST n'ont pas été envoyé
+
+
+\section{Présentation du Projet}
+
+\subsection{Quoi ?}
+Ce projet implémente un réseau de neurones multicouches en C++ pour la reconnaissance de caractères alphanumériques. Il utilise la base de données EMNIST (Extended MNIST) avec 62 classes :
+\begin{itemize}
+    \item 10 chiffres (0-9)
+    \item 26 lettres majuscules (A-Z) 
+    \item 26 lettres minuscules (a-z)
+\end{itemize}
+
+\subsection{Pourquoi ?}
+\begin{itemize}
+    \item \textbf{Apprentissage pratique} : Comprendre les mécanismes internes des réseaux de neurones
+    \item \textbf{Performance} : Implémentation optimisée en C++ pour des calculs rapides
+    \item \textbf{Contrôle total} : Maîtrise complète de l'architecture et des algorithmes
+    \item \textbf{Application concrète} : Reconnaissance optique de caractères (OCR)
+\end{itemize}
+
+\subsection{Comment ?}
+Le projet utilise une approche orientée objet avec plusieurs classes principales :
+\begin{itemize}
+    \item \texttt{Matrice} : Gestion des opérations matricielles optimisées
+    \item \texttt{NeuralNetwork} : Architecture et entraînement du réseau
+    \item \texttt{ImageLoader} : Traitement et préparation des images
+    \item \texttt{Params} : Sauvegarde/chargement des paramètres du modèle
+\end{itemize}
+
+\section{Optimisations Implémentées}
+
+\subsection{RMSprop}
+\textbf{Quoi :} Algorithme d'optimisation adaptatif qui ajuste le taux d'apprentissage pour chaque paramètre.
+
+\textbf{Pourquoi :} 
+\begin{itemize}
+    \item Convergence plus stable que SGD classique
+    \item Adaptation automatique aux gradients de différentes magnitudes
+    \item Réduction du phénomène de vanishing gradient
+\end{itemize}
+
+\textbf{Comment :} Implémentation de la formule RMSprop :
+\begin{align}
+v_t &= \beta v_{t-1} + (1-\beta) g_t^2 \\
+\theta_{t+1} &= \theta_t - \frac{\alpha}{\sqrt{v_t + \epsilon}} g_t
+\end{align}
+avec $\beta = 0.9$, $\epsilon = 10^{-8}$
+
+\subsection{Initialisation Xavier}
+\textbf{Quoi :} Méthode d'initialisation des poids basée sur la distribution uniforme.
+
+\textbf{Pourquoi :}
+\begin{itemize}
+    \item Maintient la variance des activations à travers les couches
+    \item Évite l'explosion ou la disparition des gradients
+    \item Accélère la convergence
+\end{itemize}
+
+\textbf{Comment :} Les poids sont initialisés selon :
+$$W \sim U\left[-\sqrt{\frac{6}{n_{in} + n_{out}}}, \sqrt{\frac{6}{n_{in} + n_{out}}}\right]$$
+
+\subsection{Vectorisation Matricielle}
+\textbf{Quoi :} Optimisation des calculs par parallélisation et vectorisation.
+
+\textbf{Pourquoi :}
+\begin{itemize}
+    \item Accélération significative des calculs matriciels
+    \item Utilisation efficace des processeurs multi-cœurs
+    \item Réduction de la complexité temporelle
+\end{itemize}
+
+\textbf{Comment :} 
+\begin{itemize}
+    \item Multithreading avec \texttt{std::thread}
+    \item Optimisation des accès mémoire (stockage linéaire)
+    \item Vectorisation des opérations élément par élément
+\end{itemize}
+
+\section{Architecture du Réseau}
+
+\subsection{Structure des Couches}
+\begin{lstlisting}
+std::vector<int> n = {
+    784,    // Input (28x28 pixels)
+    256,    // Première couche cachée  
+    128,    // Deuxième couche cachée
+    62      // Output (62 classes)
+};
+\end{lstlisting}
+
+\subsection{Justification de l'Architecture}
+\begin{itemize}
+    \item \textbf{Couche d'entrée (784)} : Correspond aux pixels d'une image 28×28
+    \item \textbf{Couches cachées (256→128)} : Réduction progressive permettant l'extraction de caractéristiques hiérarchiques
+    \item \textbf{Couche de sortie (62)} : Une sortie par classe EMNIST
+    \item \textbf{Architecture profonde} : Capacité d'apprentissage de motifs complexes
+\end{itemize}
+
+\section{Fonctions d'Activation}
+
+\subsection{Quoi ?}
+\begin{itemize}
+    \item \textbf{Sigmoid} : Utilisée dans les couches cachées
+    \item \textbf{Softmax} : Utilisée en couche de sortie
+\end{itemize}
+
+\subsection{Pourquoi ?}
+\begin{itemize}
+    \item \textbf{Sigmoid} : 
+        \begin{itemize}
+            \item Sortie bornée entre 0 et 1
+            \item Dérivée simple à calculer : $\sigma'(x) = \sigma(x)(1-\sigma(x))$
+        \end{itemize}
+    \item \textbf{Softmax} :
+        \begin{itemize}
+            \item Interprétation probabiliste des sorties
+            \item Somme des probabilités = 1
+            \item Adapté à la classification multiclasse
+        \end{itemize}
+\end{itemize}
+
+\subsection{Comment ?}
+\begin{align}
+\text{Sigmoid: } \sigma(x) &= \frac{1}{1 + e^{-x}} \\
+\text{Softmax: } \text{softmax}(x_i) &= \frac{e^{x_i}}{\sum_{j=1}^{n} e^{x_j}}
+\end{align}
+
+\section{Structure du Code}
+
+\subsection{Organisation des Fichiers}
+\begin{lstlisting}[language=bash]
+./
+├── headers/              # Fichiers d'en-tête
+│   ├── Matrice.hpp
+│   ├── NeuralNetwork.hpp
+│   ├── ImageLoader.hpp
+│   ├── Params.hpp
+│   ├── saveParams.hpp
+│   └── stb_image.h
+└── implementation/       # Implémentations
+    ├── main.cpp         # Reconnaissance
+    ├── Matrice.cpp
+    ├── NeuralNetwork.cpp
+    ├── saveParams.cpp
+    ├── Activations.cpp
+    ├── stb_image.cpp
+    ├── model.bin       # Modèle sauvegardé avec 3 époques
+    └── train/
+       └── train.cpp    # Entraînement
+
+\end{lstlisting}
+
+\section{Utilisation}
+
+\subsection{Entraînement du Modèle}
+\begin{lstlisting}[language=bash]
+cd implementation
+g++ -I../headers -o train train/train.cpp Activations.cpp Matrice.cpp NeuralNetwork.cpp saveParams.cpp
+./train
+\end{lstlisting}
+
+\subsection{Reconnaissance de Caractères}
+\begin{lstlisting}[language=bash]
+cd implementation  
+g++ -o main *.cpp
+./main <image.jpg> <model.bin>
+\end{lstlisting}
+
+\section{Conclusion}
+Ce projet démontre une implémentation complète et optimisée d'un réseau de neurones pour la reconnaissance de caractères. Les optimisations apportées (RMSprop, Xavier, vectorisation) permettent un entraînement efficace et des performances satisfaisantes sur la base EMNIST.
+
+\end{document}

@@ -537,8 +537,6 @@ int NeuralNetwork::predict(Matrice X) {
         return 0;
     }
 
-    pred = pred.transpose();
-
     for (int i = 1; i < pred.getLigne(); i++) {
         if (pred.getValeur(i, 0) > maxVal) {
             maxVal = pred.getValeur(i, 0);
@@ -546,7 +544,7 @@ int NeuralNetwork::predict(Matrice X) {
         }
     }
 
-    return maxIdx; // retourne l'index de la classe prédite
+    return maxIdx;
 }
 
 // void NeuralNetwork::prediction(Params param){

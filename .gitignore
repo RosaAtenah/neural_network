@@ -1,0 +1,24 @@
+# Fichiers binaires compilés
+implemention/main
+implemention/train
+
+# Fichiers de données EMNIST
+implemention/emnist-byclass-train-images-idx3-ubyte
+implemention/emnist-byclass-train-labels-idx1-ubyte
+
+# Fichiers générés automatiquement
+implemention/prediction.txt
+
+# Images de test
+implemention/*.png
+
+# Fichiers temporaires
+*.o
+*.out
+*.exe
+*.log
+
+# Cache d’éditeur
+.vscode/
+.idea/
+*.swp
